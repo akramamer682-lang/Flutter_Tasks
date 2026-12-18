@@ -1,157 +1,111 @@
 import 'dart:io';
 
-const int rows = 5;
-const int cols = 5;
-
 void main() {
-  final List<List<String>> seats = List.generate(
-    rows,
-    (_) => List.filled(cols, 'E'),
-  );
-  final Map<String, Map<String, String>> bookings = {};
 
-  print('"Welcome To Our Theater"\n');
+  
+  List<List<String>> seats = [
+    ['E', 'E', 'E', 'E', 'E'],
+    ['E', 'E', 'E', 'E', 'E'],
+    ['E', 'E', 'E', 'E', 'E'],
+    ['E', 'E', 'E', 'E', 'E'],
+    ['E', 'E', 'E', 'E', 'E']
+  ];
+
+  
+  Map<String, String> bookings = {};
+
+  print("Welcome To Our Theater");
 
   while (true) {
-    print('press 1 to book new seat');
-    print('press 2 to show the theater seats');
-    print('press 3 to show users data');
-    print('press 4 to exit');
-    stdout.write('input=>');
 
-    final String? choice = stdin.readLineSync()?.trim();
-    if (choice == null || choice == '4') {
-      print('');
-      printSeats(seats);
-      print('');
-      printBookings(bookings);
-      print('\n"See You Back"');
-      break;
-    }
+    print("\npress 1 to book new seat");
+    print("press 2 to show theater seats");
+    print("press 3 to show users data");
+    print("press 4 to exit");
 
-    switch (choice) {
-      case '1':
-        final bool shouldExit = bookSeat(seats, bookings);
-        if (shouldExit) {
-          print('');
-          printSeats(seats);
-          print('');
-          printBookings(bookings);
-          print('\n"See You Back"');
-          return;
+    String choice = stdin.readLineSync()!;
+
+  
+    if (choice == '1') {
+
+      print("Enter row (1-5) or exit:");
+      String rowInput = stdin.readLineSync()!;
+
+      if (rowInput == 'exit') {
+        continue;
+      }
+
+      int row = int.parse(rowInput);
+
+      print("Enter column (1-5):");
+      int col = int.parse(stdin.readLineSync()!);
+
+      if (row >= 1 && row <= 5 && col >= 1 && col <= 5) {
+
+        if (seats[row - 1][col - 1] == 'E') {
+
+          print("Enter your name:");
+          String name = stdin.readLineSync()!;
+
+          print("Enter your phone number:");
+          String phone = stdin.readLineSync()!;
+
+          seats[row - 1][col - 1] = 'B';
+
+          bookings["$row,$col"] = "$name - $phone";
+
+          print("Seat booked successfully!");
+
+        } else {
+          print("This seat is already booked!");
         }
-        break;
-      case '2':
-        printSeats(seats);
-        break;
-      case '3':
-        print('');
-        printBookings(bookings);
-        break;
-      default:
-        print('Invalid choice. Please press 1, 2, 3, or 4.');
+
+      } else {
+        print("Invalid row or column!");
+      }
     }
 
-    print('');
-  }
-}
+  
+    else if (choice == '2') {
 
-void printSeats(List<List<String>> seats) {
-  print('Theater Seats:');
-  for (final row in seats) {
-    print(row.join(' '));
-  }
-}
+      print("Theater Seats:");
 
-void printBookings(Map<String, Map<String, String>> bookings) {
-  print('Users Booking Details:');
-  if (bookings.isEmpty) {
-    print('No bookings yet.');
-    return;
-  }
-  bookings.forEach((seatPos, userData) {
-    print('Seat $seatPos: ${userData['name']} - ${userData['phone']}');
-  });
-}
+      for (int i = 0; i < 5; i++) {
 
-/// Returns `true` if the user entered `'exit'` to quit the program.
-bool bookSeat(
-  List<List<String>> seats,
-  Map<String, Map<String, String>> bookings,
-) {
-  int? row;
-  while (row == null) {
-    print("Enter row (1-$rows) or 'exit' to quit: ");
-    stdout.write('input=>');
-    final String? rowInput = stdin.readLineSync()?.trim();
+        for (int j = 0; j < 5; j++) {
+          print(seats[i][j]);
+        }
 
-    if (rowInput == null || rowInput.toLowerCase() == 'exit') {
-      return true;
+        print("");
+      }
     }
 
-    final int? parsed = int.tryParse(rowInput);
-    if (parsed == null || parsed < 1 || parsed > rows) {
-      print('Invalid row. Please enter a number between 1 and $rows.');
-    } else {
-      row = parsed;
-    }
-  }
+    
+    else if (choice == '3') {
 
-  int? col;
-  while (col == null) {
-    print('Enter column (1-$cols): ');
-    stdout.write('input=>');
-    final String? colInput = stdin.readLineSync()?.trim();
+      print("Users Booking Details:");
 
-    if (colInput == null) {
-      return true;
+      if (bookings.isEmpty) {
+        print("No bookings yet!");
+      } else {
+
+        bookings.forEach((seat, user) {
+          print("Seat $seat: $user");
+        });
+
+      }
     }
 
-    final int? parsed = int.tryParse(colInput);
-    if (parsed == null || parsed < 1 || parsed > cols) {
-      print('Invalid column. Please enter a number between 1 and $cols.');
-    } else {
-      col = parsed;
+    
+    else if (choice == '4') {
+
+      print("See You Back");
+      break;
+
+    }
+
+    else {
+      print("Invalid choice!");
     }
   }
-
-  if (seats[row - 1][col - 1] == 'B') {
-    print('Seat $row,$col is already booked! Please choose another seat.');
-    return false;
-  }
-
-  String name = '';
-  while (name.isEmpty) {
-    print('Enter your name: ');
-    stdout.write('input=>');
-    final String? nameInput = stdin.readLineSync()?.trim();
-    if (nameInput == null) return true;
-    if (nameInput.isEmpty) {
-      print('Name cannot be empty.');
-    } else {
-      name = nameInput;
-    }
-  }
-
-  String phone = '';
-  while (phone.isEmpty) {
-    print('Enter your phone number: ');
-    stdout.write('input=>');
-    final String? phoneInput = stdin.readLineSync()?.trim();
-    if (phoneInput == null) return true;
-    if (phoneInput.isEmpty) {
-      print('Phone number cannot be empty.');
-    } else {
-      phone = phoneInput;
-    }
-  }
-
-  seats[row - 1][col - 1] = 'B';
-  bookings['$row,$col'] = {
-    'name': name,
-    'phone': phone,
-  };
-
-  print('Seat booked successfully!');
-  return false;
 }
